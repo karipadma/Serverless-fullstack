@@ -1,0 +1,61 @@
+import json
+import boto3
+import uuid
+from datetime import datetime
+
+
+dynamodb = boto3.resource("dynamodb")
+
+table = dynamodb.Table("StudentsTable")
+
+
+def lambda_handler(event, context):
+
+    print("EVENT:")
+    print(event)
+
+
+    body = json.loads(event["body"])
+
+
+    student = {
+
+        "studentId": str(uuid.uuid4()),
+
+        "name": body["name"],
+
+        "class": body["class"],
+
+        "age": int(body["age"]),
+
+        "gender": body["gender"],
+
+        "createdAt": datetime.now().isoformat()
+
+    }
+
+
+    print("Saving:")
+    print(student)
+
+
+    table.put_item(
+        Item=student
+    )
+
+
+    return {
+
+        "statusCode":200,
+
+        "headers":{
+
+            "Content-Type":"application/json",
+
+            "Access-Control-Allow-Origin":"*"
+
+        },
+
+        "body":json.dumps(student)
+
+    }

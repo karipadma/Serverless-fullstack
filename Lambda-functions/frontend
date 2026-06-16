@@ -1,0 +1,340 @@
+def lambda_handler(event, context):
+
+    html = """
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>School Dashboard</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    background:#eef2ff;
+    margin:0;
+}
+
+.header{
+    background:#1e40af;
+    color:white;
+    padding:25px;
+    text-align:center;
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    margin:30px auto;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    margin-bottom:20px;
+    border-radius:15px;
+    box-shadow:0 5px 15px #ccc;
+}
+
+input{
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:1px solid #aaa;
+}
+
+
+button{
+
+    background:#16a34a;
+    color:white;
+    padding:12px 25px;
+    border:0;
+    border-radius:8px;
+    cursor:pointer;
+
+}
+
+
+table{
+
+width:100%;
+border-collapse:collapse;
+
+}
+
+
+th,td{
+
+padding:12px;
+border-bottom:1px solid #ddd;
+
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="header">
+
+<h1>🏫 School Registration</h1>
+
+<p>AWS Serverless Application</p>
+
+</div>
+
+
+
+<div class="container">
+
+
+<div class="card">
+
+
+<h2>Add Student</h2>
+
+
+<input id="name" placeholder="Name">
+
+<input id="class" placeholder="Class">
+
+
+<input id="age" placeholder="Age">
+
+
+<input id="gender" placeholder="Gender">
+
+
+<br><br>
+
+
+<button onclick="addStudent()">
+
+Register Student
+
+</button>
+
+
+</div>
+
+
+
+
+<div class="card">
+
+
+<h2>Students</h2>
+
+
+<table>
+
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+<th>Class</th>
+<th>Age</th>
+<th>Gender</th>
+
+</tr>
+
+</thead>
+
+
+<tbody id="students">
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+<script>
+
+
+const API =
+"https://z0nyos7wod.execute-api.us-east-1.amazonaws.com/dev";
+
+
+
+
+async function loadStudents(){
+
+
+let response = await fetch(API);
+
+
+let data = await response.json();
+
+
+
+let rows="";
+
+
+
+data.forEach(s=>{
+
+
+rows += `
+
+<tr>
+
+<td>${s.name}</td>
+
+<td>${s.class}</td>
+
+<td>${s.age}</td>
+
+<td>${s.gender}</td>
+
+
+</tr>
+
+`;
+
+});
+
+
+document.getElementById("students").innerHTML = rows;
+
+
+}
+
+
+
+
+
+async function addStudent(){
+
+
+
+let student = {
+
+
+name:
+document.getElementById("name").value,
+
+
+class:
+document.getElementById("class").value,
+
+
+age:
+document.getElementById("age").value,
+
+
+gender:
+document.getElementById("gender").value
+
+
+};
+
+
+
+let response = await fetch(API,{
+
+
+method:"POST",
+
+
+headers:{
+
+
+"Content-Type":"application/json"
+
+
+},
+
+
+body:JSON.stringify(student)
+
+
+});
+
+
+
+if(response.ok){
+
+
+alert("Student Registered Successfully");
+
+
+document.getElementById("name").value="";
+document.getElementById("class").value="";
+document.getElementById("age").value="";
+document.getElementById("gender").value="";
+
+
+loadStudents();
+
+
+}
+
+else{
+
+
+alert("Failed to register");
+
+
+}
+
+
+
+}
+
+
+
+
+
+loadStudents();
+
+
+
+</script>
+
+
+</body>
+
+
+</html>
+
+"""
+
+
+    return {
+
+        "statusCode":200,
+
+        "headers":{
+
+            "Content-Type":"text/html; charset=utf-8",
+
+            "Access-Control-Allow-Origin":"*",
+
+            "Access-Control-Allow-Headers":"*",
+
+            "Access-Control-Allow-Methods":"GET,POST,OPTIONS"
+
+        },
+
+        "body":html
+
+    }
